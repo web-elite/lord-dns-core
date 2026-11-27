@@ -7,7 +7,9 @@ set -Eeuo pipefail
 GO_VERSION="${GO_VERSION:-1.27.4}"
 ARCH=$(dpkg --print-architecture)
 case "$ARCH" in amd64) GO_ARCH=amd64 ;; arm64) GO_ARCH=arm64 ;; *) echo "Unsupported architecture: $ARCH"; exit 1 ;; esac
-apt-get update
+if ! apt-get update; then
+  echo "WARNING: Some third-party APT repositories failed. Continuing with available signed package indexes."
+fi
 DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl tar
 if ! id -u lorddns >/dev/null 2>&1; then useradd --system --home /var/lib/lord-dns --shell /usr/sbin/nologin lorddns; fi
 install -d -o lorddns -g lorddns -m 0750 /var/lib/lord-dns
