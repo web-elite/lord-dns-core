@@ -17,6 +17,7 @@ type Updater struct {
 	CachePath string
 	Interval time.Duration
 	OnSnapshot func(*config.Snapshot)
+	CurrentVersion func() int64
 }
 func (u *Updater) Run(ctx context.Context) {
 	if u.Interval<=0 {u.Interval=60*time.Second}
