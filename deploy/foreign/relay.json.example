@@ -1,0 +1,15 @@
+{
+  "tcp": [{
+    "listen": ":443",
+    "mode": "tls-sni",
+    "targets": [{
+      "domain": "example-game-service.test",
+      "include_subdomains": true,
+      "upstream": "203.0.113.10:443"
+    }]
+  }],
+  "udp": [{
+    "listen": ":3478",
+    "upstream": "203.0.113.20:3478"
+  }]
+}
