@@ -7,6 +7,7 @@ set -Eeuo pipefail
 command -v ss >/dev/null || { echo "ss is required (iproute2)."; exit 1; }
 command -v python3 >/dev/null || { echo "Python 3 is required."; exit 1; }
 
+SOURCE_DIR="$PWD"
 GO_VERSION="${GO_VERSION:-1.27.4}"
 ARCH=$(dpkg --print-architecture)
 case "$ARCH" in amd64) GO_ARCH=amd64 ;; arm64) GO_ARCH=arm64 ;; *) echo "Unsupported architecture: $ARCH"; exit 1 ;; esac
@@ -113,6 +114,7 @@ go mod tidy
 go mod verify
 GOFLAGS="-mod=mod -p=1" CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o "$tmp/lord-dns" ./cmd/lord-dns
 install -o root -g root -m 0755 "$tmp/lord-dns" /usr/local/bin/lord-dns
+cd "$SOURCE_DIR"
 
 # Refuse to overwrite an existing Lord DNS installation's config.
 if [[ -e /etc/lord-dns/core.env ]]; then
