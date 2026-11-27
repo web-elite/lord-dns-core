@@ -96,11 +96,15 @@ curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${GO_ARCH}.tar.gz" -o "$tmp/
 tar -C "$tmp" -xzf "$tmp/go.tgz"
 export GOROOT="$tmp/go" PATH="$tmp/go/bin:$PATH" GOMODCACHE="$tmp/modcache" GOCACHE="$tmp/buildcache" GOMAXPROCS=1
 export GOPROXY="https://proxy.golang.org,direct"
-# Explicitly fetch the pinned module to create checksums before compiling.
+# Build in a temporary source copy: go mod tidy/go build must not dirty /opt/lord-dns-core.
+mkdir -p "$tmp/src"
+cp go.mod "$tmp/src/go.mod"
+[[ ! -f go.sum ]] || cp go.sum "$tmp/src/go.sum"
+cp -a cmd internal "$tmp/src/"
+cd "$tmp/src"
 go mod download codeberg.org/miekg/dns@v0.6.147
 go mod tidy
 go mod verify
-mkdir -p bin
 GOFLAGS="-mod=mod -p=1" CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o "$tmp/lord-dns" ./cmd/lord-dns
 install -o root -g root -m 0755 "$tmp/lord-dns" /usr/local/bin/lord-dns
 
