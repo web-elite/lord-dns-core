@@ -18,7 +18,7 @@ tar -C /usr/local -xzf "$tmp/go.tgz"
 export PATH="/usr/local/go/bin:$PATH"
 export GOMODCACHE="$tmp/modcache" GOCACHE="$tmp/buildcache"
 cd "$(git rev-parse --show-toplevel)"
-go mod download
+go mod tidy
 mkdir -p bin
 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/lord-dns ./cmd/lord-dns
 install -o root -g root -m 0755 bin/lord-dns /usr/local/bin/lord-dns
