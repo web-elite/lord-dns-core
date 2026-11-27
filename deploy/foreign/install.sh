@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 [[ "$EUID" -eq 0 ]] || { echo "Run as root."; exit 1; }
+[[ -r /dev/tty ]] || { echo "Interactive terminal required."; exit 1; }
 . /etc/os-release
 [[ "$ID" == ubuntu ]] || { echo "Ubuntu is required."; exit 1; }
 GO_VERSION="${GO_VERSION:-1.27.4}"
@@ -21,10 +22,10 @@ CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/lord-dns ./cmd/lord-dns
 install -o root -g root -m 0755 bin/lord-dns /usr/local/bin/lord-dns
 if [[ ! -f /etc/lord-dns/relay.env ]]; then
   echo "=== Foreign relay setup ==="
-  read -r -p "TCP listen port [443]: " TCP_PORT; TCP_PORT=${TCP_PORT:-443}
+  read -r -p "TCP listen port [443]: " TCP_PORT </dev/tty; TCP_PORT=${TCP_PORT:-443}
   [[ "$TCP_PORT" =~ ^[0-9]+$ ]] && (( TCP_PORT >= 1 && TCP_PORT <= 65535 )) || { echo "Invalid port."; exit 1; }
-  read -r -p "TLS SNI domain to route (e.g. game.example.com): " DOMAIN
-  read -r -p "TCP upstream host:port: " UPSTREAM
+  read -r -p "TLS SNI domain to route (e.g. game.example.com): " DOMAIN </dev/tty
+  read -r -p "TCP upstream host:port: " UPSTREAM </dev/tty
   [[ -n "$DOMAIN" && "$UPSTREAM" == *:* ]] || { echo "Domain and host:port upstream are required."; exit 1; }
   umask 027
   cat > /etc/lord-dns/relay.json <<EOF
