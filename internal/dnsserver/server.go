@@ -43,9 +43,9 @@ func(h *Handler)serve(ctx context.Context,w dns.ResponseWriter,req *dns.Msg){
 			switch rule.Action{
 			case "block":resp.Rcode=dns.RcodeNameError
 			case "override":
-				ip:=net.ParseIP(rule.Value);if ip==nil{h.writeError(w,req,dns.RcodeServerFailure);return}
-				if t=="A"{a:=&dns.A{Hdr:dns.Header{Name:name,Class:dns.ClassINET,TTL:rule.TTL}};a.A=ip.To4();resp.Answer=append(resp.Answer,a)
-				}else{a:=&dns.AAAA{Hdr:dns.Header{Name:name,Class:dns.ClassINET,TTL:rule.TTL}};a.AAAA=ip.To16();resp.Answer=append(resp.Answer,a)}
+				ip,parseErr:=netip.ParseAddr(rule.Value);if parseErr!=nil{h.writeError(w,req,dns.RcodeServerFailure);return}
+				if t=="A"{a:=&dns.A{Hdr:dns.Header{Name:name,Class:dns.ClassINET,TTL:rule.TTL},A:rdata.A{Addr:ip}};resp.Answer=append(resp.Answer,a)
+				}else{a:=&dns.AAAA{Hdr:dns.Header{Name:name,Class:dns.ClassINET,TTL:rule.TTL},AAAA:rdata.AAAA{Addr:ip}};resp.Answer=append(resp.Answer,a)}
 			}
 			h.write(w,resp);return
 		}
