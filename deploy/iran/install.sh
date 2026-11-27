@@ -116,7 +116,7 @@ if [[ -e /etc/lord-dns/core.env ]]; then
 fi
 umask 027
 cat > /etc/lord-dns/core.env <<EOF
-LORD_DNS_LISTEN=$BIND_IP:$DNS_PORT
+LORD_DNS_LISTEN=$LISTEN_ADDR
 LORD_DNS_ENABLE_UDP=$ENABLE_UDP
 LORD_DNS_ENABLE_TCP=$ENABLE_TCP
 LORD_DNS_UPSTREAM=$UPSTREAM
