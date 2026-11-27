@@ -70,7 +70,13 @@ for port,typ,label in ((tcp_port,socket.SOCK_STREAM,'TCP'),(udp_port,socket.SOCK
 PY
 
 echo
-echo "Review: TCP $BIND_IP:$TCP_PORT ($TCP_MODE) -> $TCP_UPSTREAM; UDP enabled=$ENABLE_UDP"
+TCP_LISTEN=$(python3 - "$BIND_IP" "$TCP_PORT" <<'PYADDR'
+import ipaddress,sys
+ip=ipaddress.ip_address(sys.argv[1])
+print(f"[{ip}]:{sys.argv[2]}" if ip.version == 6 else f"{ip}:{sys.argv[2]}")
+PYADDR
+)
+echo "Review: TCP $TCP_LISTEN ($TCP_MODE) -> $TCP_UPSTREAM; UDP enabled=$ENABLE_UDP"
 read -r -p "Continue? [y/N]: " CONFIRM </dev/tty
 [[ "$CONFIRM" =~ ^[Yy]$ ]] || { echo "Cancelled; no changes made."; exit 0; }
 
