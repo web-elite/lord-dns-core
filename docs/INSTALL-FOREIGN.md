@@ -1,38 +1,14 @@
-# نصب روی سرور خارج — Ubuntu 24.04
+# نصب سرور خارج
 
-این سرور فقط Relay است؛ پنل، SQLite و Unbound نصب نمی‌شوند.
-
-```bash
-sudo apt-get update
-sudo apt-get install -y git
-git clone https://github.com/web-elite/lord-dns-core.git
-cd lord-dns-core
-sudo bash deploy/foreign/install.sh
-```
-
-فایل /etc/lord-dns/relay.json را ویرایش کنید. قبل از اجرا مقصدهای نمونه را با سرورهای واقعی مورد تأیید خودتان جایگزین کنید.
-
-TLS SNI برای چند دامنه روی یک listener:
-
-```json
-{
-  "tcp": [{
-    "listen": ":443",
-    "mode": "tls-sni",
-    "targets": [
-      {"domain":"login.example.net","include_subdomains":true,"upstream":"198.51.100.10:443"},
-      {"domain":"cdn.example.org","include_subdomains":true,"upstream":"198.51.100.20:443"}
-    ]
-  }],
-  "udp": [{"listen":":3478","upstream":"198.51.100.30:3478"}]
-}
-```
-
-برای TCP، TLS تا مقصد اصلی end-to-end باقی می‌ماند. برای UDP هر listener فقط یک upstream دارد؛ QUIC SNI در نسخه فعلی route نمی‌شود.
+نصب‌کننده تعاملی:
 
 ```bash
-sudo systemctl restart lord-dns-relay
-sudo systemctl status lord-dns-relay --no-pager
+curl -fsSL https://raw.githubusercontent.com/web-elite/lord-dns-core/main/install.sh | sudo bash
 ```
+نقش 2 را انتخاب کنید. IP، پورت TCP (پیش‌فرض 18443)، حالت SNI/static و Upstream را وارد کنید. UDP اختیاری است.
 
-فقط پورت‌هایی را در Firewall باز کنید که در relay.json تعریف شده‌اند. آدرس‌های TEST-NET نمونه قابل استفاده در اینترنت عمومی نیستند.
+پیش‌فرض عمداً 18443 است تا با HTTPS وب‌سایت‌ها، aaPanel، Docker یا VPN تداخل نکند. اگر می‌خواهید 443 را انتخاب کنید، ابتدا مطمئن شوید آزاد است. نصب‌کننده قبل از نصب پورت‌ها را bind-test می‌کند و هرگز سرویس متعارض را متوقف نمی‌کند.
+
+پس از نصب: systemctl status lord-dns-relay و journalctl -u lord-dns-relay -n 100 --no-pager
+
+هیچ Firewall rule به‌صورت خودکار ایجاد نمی‌شود. فقط پورت‌های پیکربندی‌شده را در Firewall باز کنید.
