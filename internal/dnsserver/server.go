@@ -24,7 +24,7 @@ func Run(ctx context.Context)error{
 	pub,_:=syncer.ParsePublicKey(os.Getenv("LORD_DNS_PUBLIC_KEY"))
 	h:=&Handler{upstream:upstream,limiter:ratelimit.New(parseFloat(env("LORD_DNS_RATE_PER_SECOND","25")),parseFloat(env("LORD_DNS_RATE_BURST","50")),4096)}
 	h.snapshot.Store(&config.Snapshot{})
-	updater:=&syncer.Updater{URL:os.Getenv("LORD_DNS_CONFIG_URL"),Token:os.Getenv("LORD_DNS_NODE_TOKEN"),PublicKey:pub,CachePath:cache,Interval:interval,OnSnapshot:func(s *config.Snapshot){h.snapshot.Store(s)}}
+	updater:=&syncer.Updater{URL:os.Getenv("LORD_DNS_CONFIG_URL"),Token:os.Getenv("LORD_DNS_NODE_TOKEN"),PublicKey:pub,CachePath:cache,Interval:interval,OnSnapshot:func(s *config.Snapshot){h.snapshot.Store(s)},CurrentVersion:func()int64{current:=h.snapshot.Load();if current==nil{return 0};return current.Version}}
 	go updater.Run(ctx)
 	errCh:=make(chan error,2)
 	go func(){errCh<-dns.ListenAndServe(listen,"udp",dns.HandlerFunc(h.serve))}()
@@ -54,11 +54,11 @@ func(h *Handler)serve(ctx context.Context,w dns.ResponseWriter,req *dns.Msg){
 	upCtx,cancel:=context.WithTimeout(ctx,4*time.Second);defer cancel()
 	answer,err:=dns.Exchange(upCtx,req.Copy(),network,h.upstream)
 	if err!=nil||answer==nil{h.writeError(w,req,dns.RcodeServerFailure);return}
-	answer.ID=req.ID;h.write(w,answer)
+	answer.ID=req.ID;answer.Security=req.Security;answer.UDPSize=req.UDPSize;h.write(w,answer)
 }
 func response(req *dns.Msg)*dns.Msg{
 	r:=&dns.Msg{MsgHeader:req.MsgHeader};r.Response=true;r.Authoritative=false;r.RecursionAvailable=true
-	r.Question=req.Question;r.Pseudo=req.Pseudo;return r
+	r.Question=req.Question;r.Pseudo=req.Pseudo;r.Security=req.Security;r.UDPSize=req.UDPSize;return r
 }
 func(h *Handler)writeError(w dns.ResponseWriter,req *dns.Msg,code uint16){r:=response(req);r.Rcode=code;h.write(w,r)}
 func(h *Handler)write(w dns.ResponseWriter,m *dns.Msg){if e:=m.Pack();e!=nil{return};if _,e:=w.Write(m.Data);e!=nil{log.Printf("DNS write: %v",e)}}
