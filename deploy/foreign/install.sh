@@ -13,7 +13,6 @@ install -d -o root -g lorddns -m 0750 /etc/lord-dns
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 curl -fsSL "https://go.dev/dl/$GO_TARBALL" -o "$tmp/go.tgz"
-tar -C /usr/local -xzf "$tmp/go.tgz"
 tar -C "$tmp" -xzf "$tmp/go.tgz"
 export GOROOT="$tmp/go" PATH="$tmp/go/bin:$PATH"
 export GOMODCACHE="$tmp/modcache" GOCACHE="$tmp/buildcache" GOMAXPROCS=1 GOFLAGS=-p=1
