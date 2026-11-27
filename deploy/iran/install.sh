@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 [[ "$EUID" -eq 0 ]] || { echo "Run as root."; exit 1; }
+[[ -r /dev/tty ]] || { echo "Interactive terminal required."; exit 1; }
 . /etc/os-release
 [[ "$ID" == ubuntu ]] || { echo "Ubuntu is required."; exit 1; }
 GO_VERSION="${GO_VERSION:-1.27.4}"
@@ -21,10 +22,10 @@ CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/lord-dns ./cmd/lord-dns
 install -o root -g root -m 0755 bin/lord-dns /usr/local/bin/lord-dns
 if [[ ! -f /etc/lord-dns/core.env ]]; then
   echo "=== Iran DNS node setup ==="
-  read -r -p "Panel config API URL [https://panel.example.com/api/v1/config]: " CONFIG_URL
+  read -r -p "Panel config API URL [https://panel.example.com/api/v1/config]: " CONFIG_URL </dev/tty
   CONFIG_URL=${CONFIG_URL:-https://panel.example.com/api/v1/config}
-  read -r -p "Paste LORD_DNS_NODE_TOKEN from panel installer: " NODE_TOKEN
-  read -r -p "Paste LORD_DNS_PUBLIC_KEY from panel installer: " PUBLIC_KEY
+  read -r -p "Paste LORD_DNS_NODE_TOKEN from panel installer: " NODE_TOKEN </dev/tty
+  read -r -p "Paste LORD_DNS_PUBLIC_KEY from panel installer: " PUBLIC_KEY </dev/tty
   [[ ${#NODE_TOKEN} -ge 32 && -n "$PUBLIC_KEY" ]] || { echo "Invalid token or public key."; exit 1; }
   umask 077
   cat > /etc/lord-dns/core.env <<EOF
