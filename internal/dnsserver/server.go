@@ -36,8 +36,8 @@ func Run(ctx context.Context) error {
 	if err != nil || interval <= 0 {
 		return fmt.Errorf("invalid LORD_DNS_POLL_INTERVAL")
 	}
-	enableUDP := strings.EqualFold(env("LORD_DNS_ENABLE_UDP", "true"), "true") || strings.EqualFold(env("LORD_DNS_ENABLE_UDP", "true"), "yes")
-	enableTCP := strings.EqualFold(env("LORD_DNS_ENABLE_TCP", "true"), "true") || strings.EqualFold(env("LORD_DNS_ENABLE_TCP", "true"), "yes")
+	enableUDP := envBool("LORD_DNS_ENABLE_UDP", true)
+	enableTCP := envBool("LORD_DNS_ENABLE_TCP", true)
 	if !enableUDP && !enableTCP {
 		return errors.New("at least one of DNS UDP or TCP must be enabled")
 	}
@@ -162,3 +162,9 @@ func remoteIP(a net.Addr) string {
 }
 func env(k, d string) string { if v := strings.TrimSpace(os.Getenv(k)); v != "" { return v }; return d }
 func parseFloat(v string) float64 { x, e := strconv.ParseFloat(v, 64); if e != nil { return 25 }; return x }
+
+func envBool(k string, fallback bool) bool {
+ v := strings.ToLower(strings.TrimSpace(os.Getenv(k)))
+ if v == "" { return fallback }
+ switch v { case "1", "true", "yes", "y", "on": return true; default: return false }
+}
