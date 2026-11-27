@@ -1,33 +1,16 @@
-# نصب روی سرور ایران — Ubuntu 24.04
+# نصب سرور ایران
 
-یک رکورد A برای panel.lorddns.ir به IP عمومی سرور ایران بسازید. برای DNS عمومی، IP سرور ایران را مستقیماً به کاربران می‌دهید؛ نیازی به NS record برای این مدل نیست.
-
-```bash
-sudo apt-get update
-sudo apt-get install -y git
-git clone https://github.com/web-elite/lord-dns-core.git
-cd lord-dns-core
-sudo bash deploy/iran/install.sh
-```
-
-Installer نسخه Go را موقتاً نصب، باینری را build و Unbound را فقط روی 127.0.0.1:5335 تنظیم می‌کند. پس از Build، toolchain و cache از سرور حذف می‌شوند.
-
-در /etc/lord-dns/core.env مقدارهای LORD_DNS_CONFIG_URL، LORD_DNS_NODE_TOKEN و LORD_DNS_PUBLIC_KEY را تنظیم کنید.
-
-Firewall:
+نصب‌کننده تعاملی:
 
 ```bash
-sudo ufw allow 53/udp
-sudo ufw allow 53/tcp
+curl -fsSL https://raw.githubusercontent.com/web-elite/lord-dns-core/main/install.sh | sudo bash
 ```
+نقش 1 را انتخاب کنید. IP، پورت، UDP/TCP، upstream، API URL، Token و Public Key را وارد کنید.
 
-پورت 5335 را عمومی نکنید. همین دو پروتکل را در Firewall پنل ارائه‌دهنده نیز باز کنید. پیش از فعال‌سازی UFW مطمئن شوید SSH باز می‌ماند.
+نصب‌کننده Unbound نصب نمی‌کند و سرویس DNS موجود را تغییر نمی‌دهد. پورت انتخابی را با bind واقعی قبل از نصب بررسی می‌کند. هیچ Firewall rule نمی‌سازد و هیچ سرویسی را متوقف نمی‌کند. اگر پورت اشغال باشد، بدون تغییر سرویس‌های دیگر متوقف می‌شود.
 
-تست:
+برای DNS عمومی، IP عمومی سرور و پورت 53 را انتخاب کنید. اگر پورت 53 توسط سرویس دیگری روی همان IP اشغال باشد، باید تداخل را خودتان بررسی کنید؛ نصب‌کننده آن سرویس را دست‌کاری نمی‌کند.
 
-```bash
-sudo systemctl restart lord-dns
-sudo systemctl status lord-dns --no-pager
-dig @SERVER_IRAN_IP example.com
-dig +tcp @SERVER_IRAN_IP example.com
-```
+پس از نصب: systemctl status lord-dns و journalctl -u lord-dns -n 100 --no-pager
+
+هیچ تغییری در Firewall انجام نمی‌شود. فقط پس از بررسی، پورت انتخابی را در Firewall سیستم و پنل ارائه‌دهنده باز کنید.
