@@ -110,12 +110,12 @@ fi
 python3 - "$BIND_IP" "$TCP_PORT" "$TCP_MODE" "$DOMAIN" "$TCP_UPSTREAM" "$ENABLE_UDP" "$UDP_PORT" "$UDP_UPSTREAM" > /etc/lord-dns/relay.json <<'PY'
 import json,sys
 ip,port,mode,domain,upstream,udp_on,udp_port,udp_up=sys.argv[1:]
-tcp={"listen":f"{ip}:{port}","mode":mode}
+tcp={"listen":(f"[{ip}]:{port}" if ":" in ip else f"{ip}:{port}"),"mode":mode}
 if mode=="static": tcp["upstream"]=upstream
 else: tcp["targets"]=[{"domain":domain.lower().rstrip('.'),"include_subdomains":True,"upstream":upstream}]
 data={"tcp":[tcp],"udp":[]}
 if udp_on.lower().startswith('y'):
-    data["udp"].append({"listen":f"{ip}:{udp_port}","upstream":udp_up})
+    data["udp"].append({"listen":(f"[{ip}]:{udp_port}" if ":" in ip else f"{ip}:{udp_port}"),"upstream":udp_up})
 print(json.dumps(data,indent=2))
 PY
 printf 'LORD_RELAY_CONFIG=/etc/lord-dns/relay.json\n' > /etc/lord-dns/relay.env
