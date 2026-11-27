@@ -75,7 +75,13 @@ for enabled, typ, label in ((udp,socket.SOCK_DGRAM,'UDP'),(tcp,socket.SOCK_STREA
 PY
 
 echo
-echo "Review: DNS=$BIND_IP:$DNS_PORT UDP=$ENABLE_UDP TCP=$ENABLE_TCP upstream=$UPSTREAM"
+LISTEN_ADDR=$(python3 - "$BIND_IP" "$DNS_PORT" <<'PYADDR'
+import ipaddress,sys
+ip=ipaddress.ip_address(sys.argv[1])
+print(f"[{ip}]:{sys.argv[2]}" if ip.version == 6 else f"{ip}:{sys.argv[2]}")
+PYADDR
+)
+echo "Review: DNS=$LISTEN_ADDR UDP=$ENABLE_UDP TCP=$ENABLE_TCP upstream=$UPSTREAM"
 read -r -p "Continue? [y/N]: " CONFIRM </dev/tty
 [[ "$CONFIRM" =~ ^[Yy]$ ]] || { echo "Cancelled; no changes made."; exit 0; }
 
